@@ -1,0 +1,18 @@
+{"me":"me1","follow":["u1","p1"],"friends":["u2"],"req":["u3"],"love":[],"mem":[],"saved":[],"like":[],
+"people":[
+{"id":"me1","name":"Tôi","av":"😎","bio":"Xin chào, mình là acc chính!","v":false,"mine":true,"t":"user"},
+{"id":"u1","name":"Minh Anh","av":"🧑‍🎤","bio":"Ca sĩ nhạc indie","v":true,"t":"user"},
+{"id":"u2","name":"Hải Đăng","av":"🎮","bio":"Game thủ chuyên nghiệp","v":false,"t":"user"},
+{"id":"u3","name":"Lan Chi","av":"🌸","bio":"Blogger du lịch","v":false,"t":"user"},
+{"id":"p1","name":"Futuris Official","av":"🚀","bio":"Fanpage chính thức của Futuris","v":true,"t":"page"},
+{"id":"p2","name":"Cà phê Sài Gòn","av":"☕","bio":"Quán cà phê online","v":false,"t":"page"}],
+"groups":[{"id":"g1","name":"Hội mê phim","joined":true},{"id":"g2","name":"Dev Việt","joined":false}],
+"posts":[
+{"id":"a1","by":"u1","txt":"Single mới của mình sắp ra mắt rồi, mọi người đón chờ nhé! 🎶","t":1796990000000,"topic":"Âm nhạc","rx":{"u2":1,"u3":6},"cm":[{"id":"c1","by":"u2","txt":"Hóng quá!","rep":[{"id":"c2","by":"u1","txt":"Cảm ơn bạn nha"}]}],"sh":3,"vw":120},
+{"id":"a2","by":"p1","txt":"Futuris ra mắt bản cập nhật mới cho cộng đồng Lướt 🔥","t":1796980000000,"topic":"Công nghệ","rx":{"u1":0},"cm":[],"sh":1,"vw":300},
+{"id":"a3","by":"u2","txt":"Hôm nay leo rank thành công, tối nay stream nhé!","t":1796970000000,"topic":"Thể thao điện tử","rx":{},"cm":[],"sh":0,"vw":40},
+{"id":"a4","by":"u3","txt":"Đà Lạt cuối năm đẹp không tưởng ☁️","t":1796960000000,"topic":"Blogger","rx":{"u1":2},"cm":[],"sh":2,"vw":80},
+{"id":"a5","by":"u2","txt":"Phim này đáng xem nha cả nhóm!","t":1796950000000,"topic":"Phim","grp":"g1","rx":{},"cm":[],"sh":0,"vw":15}],
+"stories":[{"id":"s1","by":"u1","txt":"Đang thu âm 🎤","t":1797000000000,"dur":6,"vw":[]},{"id":"s2","by":"p1","txt":"Chào mừng đến với Lướt!","t":1797000000000,"dur":6,"vw":[]}],
+"rank":{"Tổng hợp":[{"t":"#Lướt","n":152000},{"t":"#CuốiNăm","n":98000},{"t":"#SingleMới","n":54000}],
+"Âm nhạc":[{"t":"#SingleMới","n":54000},{"t":"#Indie","n":21000}],"Công nghệ":[{"t":"#AI","n":87000},{"t":"#Robot","n":30000}]}}

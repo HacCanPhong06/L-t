@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Lướt</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#7a1021">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="splash"><canvas id="px" width="168" height="168"></canvas><div class="sn">Lướt</div><div class="ring"></div><div class="ft">from <b>Futuris</b></div></div>
+<header class="hd"><div class="t1"><span class="lg">🔥</span><span class="nm1">Lướt</span><button onclick="comp()">➕</button><button onclick="srch()">🔍</button><button onclick="menu()">☰</button></div>
+<nav class="tb"><button data-t="home" onclick="tbc('home')">🏠</button><button data-t="rank" onclick="tbc('rank')">#</button><button data-t="groups" onclick="tbc('groups')">👥</button><button data-t="friends" onclick="tbc('friends')">👤</button><button data-t="bell" onclick="tbc('bell')">🔔</button></nav></header>
+<main id="main"></main><div id="sh"></div><div id="sv"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),Q=o=>Object.keys(o).length,uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const TOP=["Tổng hợp","Chính trị","Kinh tế & Pháp luật","An ninh - Quốc phòng","Giáo dục","Văn hoá","Âm nhạc","Phim","Hội hoạ","Văn học","Thể thao","Thể thao điện tử","Blogger","Vlogger","Thương mại - dịch vụ","Công nghệ","Công nghiệp"];
+const R=[["👍","Like"],["❤️","Tim"],["😆","Haha"],["😮","Wow"],["😢","Buồn"],["😡","Phẫn nộ"],["🥰","Thương thương"]];
+let S,tab="home",topic=TOP[0],edit=0,open=new Set(),C={},RT={},cur=0,tm,fired=0,lt=0,sT;
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const P=id=>S.people.find(x=>x.id==id)||{name:"?",av:"👤"},pp=id=>S.posts.find(p=>p.id==id);
+const av=u=>u.av&&u.av.startsWith("data:")?`<img class=av src="${u.av}">`:`<span class=av>${u.av||"👤"}</span>`;
+const nm=u=>esc(u.name)+(u.v?' <span class=tick>✔</span>':"");
+const ago=t=>{const s=(Date.now()-t)/1e3;return s<0?"sắp đăng":s<60?"Vừa xong":s<3600?~~(s/60)+" phút":s<86400?~~(s/3600)+" giờ":~~(s/86400)+" ngày"};
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":n;
+const vis=p=>!p.at||p.at<=Date.now();
+const save=()=>{try{localStorage.luot=JSON.stringify(S,(k,v)=>typeof v=="string"&&v.startsWith("blob:")?undefined:v)}catch(e){}};
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)}
+(async()=>{let d;try{d=await(await fetch("data.json")).json()}catch(e){d={me:"me1",people:[{id:"me1",name:"Tôi",av:"😎",bio:"Xin chào!",mine:true,t:"user"}]}}
+try{S=JSON.parse(localStorage.luot)}catch(e){}S=S||d;
+["follow","friends","req","love","mem","saved","like","groups","stories","posts","people"].forEach(k=>S[k]=S[k]||[]);S.rank=S.rank||{};
+render();setTimeout(()=>$("#splash").classList.add("off"),2800);setInterval(()=>{if(!cur)render()},30000)})();
+(()=>{const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");x.font="20px serif";x.textBaseline="top";x.fillText("🔥",1,1);
+const d=x.getImageData(0,0,24,24).data,X=$("#px").getContext("2d");for(let i=0;i<24;i++)for(let j=0;j<24;j++){const k=(j*24+i)*4;if(d[k+3]>90){X.fillStyle=`rgb(${d[k]},${d[k+1]},${d[k+2]})`;X.fillRect(i*7,j*7,6,6)}}})();
+document.addEventListener("pointerdown",()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})},{once:true});
+document.addEventListener("click",e=>{if(fired){fired=0;return}if(!e.target.closest(".pk"))document.querySelectorAll(".pk.show").forEach(x=>x.classList.remove("show"))});
+/* sheet */
+function sheet(t,f){cur=[t,f];draw();$("#sh").classList.add("show")}
+function draw(){$("#sh").innerHTML=`<div class=sh><div class=sht><b>${t0()}</b><button onclick=cl()>✕</button></div><div class=shb>${typeof cur[1]=="function"?cur[1]():cur[1]}</div></div>`}
+const t0=()=>cur[0];function cl(){cur=0;$("#sh").classList.remove("show");$("#sh").innerHTML="";render()}
+/* render */
+function tbc(t){const n=Date.now();if(t=="home"&&tab=="home"&&n-lt<400){lt=0;return fl()}lt=n;tab=t;edit=0;render();$("#main").scrollTop=0}
+function render(){document.querySelectorAll(".tb button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));let h="";
+if(tab=="home")h=sbar()+feed(p=>S.follow.includes(p.by)||P(p.by).mine);
+else if(tab=="rank")h=rank()+feed(p=>topic==TOP[0]||p.topic==topic);
+else if(tab=="groups")h=feed(p=>p.grp&&S.groups.some(g=>g.id==p.grp&&g.joined));
+else if(tab=="friends")h=(S.req.length?`<div class=rk><h3>Lời mời kết bạn</h3>${S.req.map(i=>`<div class=rr>${av(P(i))}<span>${nm(P(i))}</span><button class=bt onclick="acc('${i}',1)">Đồng ý</button><button onclick="acc('${i}',0)">✕</button></div>`).join("")}</div>`:"")+feed(p=>S.friends.includes(p.by));
+else h='<p class=empty>🔔 Chưa có thông báo nào</p>';
+$("#main").innerHTML=h;if(cur&&typeof cur[1]=="function")draw()}
+const feed=f=>S.posts.filter(p=>vis(p)&&f(p)).sort((a,b)=>(b.at||b.t)-(a.at||a.t)).map(p=>card(p)).join("")||'<p class=empty>Chưa có bài viết nào</p>';
+function sbar(){const ids=[S.me,...new Set(S.stories.map(s=>s.by).filter(b=>b!=S.me&&(S.follow.includes(b))))];
+return `<div class=stb><div class=stt onclick="comp(1)"><span class=av style="width:58px;height:58px">➕</span><span>Tạo story</span></div>${ids.filter(i=>S.stories.some(s=>s.by==i)).map(i=>`<div class=stt onclick="story('${i}')">${av(P(i))}<span>${esc(P(i).name)}</span></div>`).join("")}</div>`}
+function card(p){const u=P(p.by),m=p.rx[S.me],n=Q(p.rx),g=p.grp&&S.groups.find(x=>x.id==p.grp);
+return `<article class=card><div class=ch onclick="prof('${u.id}')">${av(u)}<div><b>${nm(u)}</b>${g?" ▸ "+esc(g.name):""}<small>${ago(p.at||p.t)}${p.edited?" · đã chỉnh sửa":""}${p.at>Date.now()?" · ⏰ hẹn giờ":""}${p.topic?" · #"+esc(p.topic):""}</small></div><button class=dots onclick="event.stopPropagation();pm('${p.id}')">⋯</button></div>
+<div class=tx>${esc(p.txt).replace(/\n/g,"<br>")}</div>${p.img?`<img class=md src="${p.img}">`:""}${p.vid?`<video class=md controls src="${p.vid}"></video>`:""}${p.aud?`<audio controls src="${p.aud}"></audio>`:""}
+<div class=st><span onclick="who('${p.id}')">${n?[...new Set(Object.values(p.rx))].slice(0,3).map(t=>R[t][0]).join("")+" "+n:""}</span><span>${p.cm.length} bình luận · ${p.sh} chia sẻ · 👁 ${p.vw}</span></div>
+<div class=ac><button class="${m!=null?"on":""}" onpointerdown="hold(event,'${p.id}')" onpointerup="rel('${p.id}')" onpointerleave="clearTimeout(tm)" oncontextmenu="return false">${m!=null?R[m][0]+" "+R[m][1]:"👍 Like"}</button><button onclick="tc('${p.id}')">💬 Bình luận</button><button onclick="sh('${p.id}')">↗ Chia sẻ</button></div>
+<div class=pk></div>${open.has(p.id)?cms(p):""}</article>`}
+/* reactions */
+function hold(e,id){fired=0;const el=e.currentTarget;tm=setTimeout(()=>{fired=1;const k=el.closest("article").querySelector(".pk");k.innerHTML=R.map((r,i)=>`<button onclick="rx('${id}',${i})">${r[0]}</button>`).join("");k.classList.add("show")},420)}
+function rel(id){clearTimeout(tm);if(fired)return;const p=pp(id);if(p.rx[S.me]!=null)delete p.rx[S.me];else p.rx[S.me]=0;save();render()}
+function rx(id,i){pp(id).rx[S.me]=i;fired=0;save();render()}
+function who(id){const p=pp(id);sheet("Cảm xúc & lượt xem",`<p class=tx>👁 ${p.vw} lượt xem · ↗ ${p.sh} chia sẻ</p>`+(Object.entries(p.rx).map(([u,t])=>`<div class=li>${av(P(u))}<span>${nm(P(u))}</span>${R[t][0]}</div>`).join("")||'<p class=empty>Chưa có ai thả cảm xúc</p>'))}
+function sh(id){pp(id).sh++;save();render();toast("Đã chia sẻ")}
+/* comments */
+function cms(p){const row=(c,r)=>`<div class="cm ${r?"rp":""}">${av(P(c.by))}<div><div class=bb><b>${nm(P(c.by))}</b><br>${esc(c.txt)}</div>${r?"":`<small onclick="rep('${p.id}','${c.id}',this)">Trả lời</small>`}</div></div>`;
+return `<div class=cms>${p.cm.map(c=>row(c)+(c.rep||[]).map(r=>row(r,1)).join("")).join("")}<div class=cin><input placeholder="Bình luận với tư cách ${esc(P(S.me).name)}..."><button onclick="addc('${p.id}',this)">Gửi</button></div></div>`}
+function tc(id){open.has(id)?open.delete(id):open.add(id);render()}
+function rep(pid,cid,el){RT[pid]=cid;const i=el.closest("article").querySelector(".cin input");i.placeholder="Đang trả lời bình luận...";i.focus()}
+function addc(pid,b){const i=b.parentNode.querySelector("input"),v=i.value.trim();if(!v)return;const p=pp(pid),c={id:uid(),by:S.me,txt:v};
+if(RT[pid]){const t=p.cm.find(x=>x.id==RT[pid]);(t.rep=t.rep||[]).push(c);delete RT[pid]}else p.cm.push(c);save();render()}
+/* post menu */
+function pm(id){const p=pp(id),s=S.saved.includes(id);sheet("Tuỳ chọn",`<button class=li onclick="tsv('${id}')">${s?"🔖 Bỏ lưu":"🔖 Lưu bài viết"}</button>${P(p.by).mine?`<button class=li onclick="ed('${id}')">✏️ Chỉnh sửa</button><button class=li onclick="del('${id}')">🗑 Xoá bài</button>`:""}`)}
+function tsv(id){const i=S.saved.indexOf(id);i<0?S.saved.push(id):S.saved.splice(i,1);save();cl();toast("Đã cập nhật mục Lưu")}
+function del(id){S.posts=S.posts.filter(p=>p.id!=id);save();cl()}
+function ed(id){sheet("Chỉnh sửa bài viết",`<textarea id=et rows=6 maxlength=3000>${esc(pp(id).txt)}</textarea><button class=go onclick="ed2('${id}')">Lưu thay đổi</button>`)}
+function ed2(id){const p=pp(id);p.txt=$("#et").value;p.edited=1;save();cl()}
+/* composer */
+function comp(st){C={};sheet("Đăng mới",`<select id=cty><option value=post ${st?"":"selected"}>📝 Bài viết</option><option value=story ${st?"selected":""}>🎭 Story / Reel</option></select>
+<textarea id=ct rows=5 maxlength=3000 placeholder="Bạn đang nghĩ gì? (tối đa 3000 chữ)"></textarea>
+<label>🖼 Ảnh (≤10MB) <input type=file accept="image/*" onchange="pick(event,'img')"></label><label>🎬 Video (≤30 phút) <input type=file accept="video/*" onchange="pick(event,'vid')"></label><label>🎵 Nhạc mp3 (≤30 giây) <input type=file accept="audio/mpeg,.mp3" onchange="pick(event,'aud')"></label>
+<label>Chủ đề <select id=cto>${TOP.slice(1).map(t=>`<option>${t}</option>`).join("")}</select></label>
+<label>Nhóm <select id=cgr><option value="">Không đăng vào nhóm</option>${S.groups.filter(g=>g.joined).map(g=>`<option value=${g.id}>${esc(g.name)}</option>`).join("")}</select></label>
+<label>Thời lượng Story <select id=cdu><option value=5>5 giây</option><option value=10>10 giây</option><option value=15>15 giây</option><option value=30>30 giây</option></select></label>
+<label>⏰ Hẹn giờ đăng <input type=datetime-local id=cat></label><button class=go onclick="go()">Đăng</button>`)}
+function pick(e,k){const f=e.target.files[0];if(!f)return;const bad=m=>{e.target.value="";toast(m)};
+if(k=="img"){if(f.size>10485760)return bad("Ảnh tối đa 10MB");C.img=URL.createObjectURL(f)}
+else{const u=URL.createObjectURL(f),m=document.createElement(k=="vid"?"video":"audio");m.onloadedmetadata=()=>{if(m.duration>(k=="vid"?1800:30))bad(k=="vid"?"Video tối đa 30 phút":"Nhạc tối đa 30 giây");else C[k]=u};m.src=u}}
+function go(){const t=$("#ct").value.trim();if(!t&&!C.img&&!C.vid&&!C.aud)return toast("Hãy nhập nội dung");
+if($("#cty").value=="story")S.stories.push({id:uid(),by:S.me,txt:t,img:C.img,vid:C.vid,t:Date.now(),dur:+$("#cdu").value,vw:[]});
+else{const a=$("#cat").value;S.posts.push({id:uid(),by:S.me,txt:t,img:C.img,vid:C.vid,aud:C.aud,t:Date.now(),at:a?new Date(a).getTime():0,topic:$("#cto").value,grp:$("#cgr").value,rx:{},cm:[],sh:0,vw:0})}
+save();cl()}
+/* story */
+function story(by,i=0){clearTimeout(sT);const v=$("#sv");if(i<0)i=0;const s=S.stories.filter(x=>x.by==by)[i];if(!s){v.classList.remove("show");v.innerHTML="";return}
+if(!s.vw.includes(S.me))s.vw.push(S.me);save();const u=P(by);
+v.innerHTML=`<div class=pg><i style="animation-duration:${s.dur}s"></i></div><div class=sh1>${av(u)}<b>${nm(u)}</b><small>${ago(s.t)}</small><button onclick="story(0)">✕</button></div><div class=sb>${s.img?`<img src="${s.img}">`:""}${s.vid?`<video src="${s.vid}" autoplay muted playsinline></video>`:""}<p>${esc(s.txt)}</p></div><div class=ov><span onclick="story('${by}',${i-1})"></span><span onclick="story('${by}',${i+1})"></span></div>`;
+v.classList.add("show");sT=setTimeout(()=>story(by,i+1),s.dur*1e3)}
+/* rank */
+function rank(){const L=S.rank[topic]=S.rank[topic]||[];
+return `<div class=chips>${TOP.map((t,i)=>`<button class="${t==topic?"on":""}" onclick="topic=TOP[${i}];edit=0;render()">${t}</button>`).join("")}</div><div class=rk><h3 onclick="dbl()">🏆 Bảng xếp hạng ${edit?"(đang chỉnh sửa)":""}</h3>`+
+(edit?L.map((x,i)=>`<div class=rr><input value="${esc(x.t)}" onchange="rk(${i},'t',this.value)"><input type=number value=${x.n} onchange="rk(${i},'n',+this.value)"><button onclick="rkd(${i})">✕</button></div>`).join("")+`<button class=bt onclick="S.rank[topic].push({t:'#MớI',n:0});save();render()">＋ Thêm</button> <button class=bt onclick="edit=0;render()">Xong</button>`
+:[...L].sort((a,b)=>b.n-a.n).map((x,i)=>`<div class=rr><b>${i+1}</b><span>${esc(x.t)}</span><em>${fmt(x.n)} thảo luận</em></div>`).join("")||'<p class=empty>Trống — nhấn đúp vào "Bảng xếp hạng" để thêm</p>')+`</div>`}
+function dbl(){const n=Date.now();if(n-lt<400){lt=0;edit=!edit;render()}else lt=n}
+function rk(i,k,v){S.rank[topic][i][k]=v;save()}function rkd(i){S.rank[topic].splice(i,1);save();render()}
+/* people */
+function tg(k,id){const a=S[k],i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();render()}
+function acc(id,ok){S.req=S.req.filter(x=>x!=id);if(ok)S.friends.push(id);save();render()}
+function prof(id){sheet("Trang cá nhân",()=>{const u=P(id);return `<div class=pf>${av(u)}<h2>${nm(u)}</h2><small>${u.t=="page"?"Fanpage":"Trang cá nhân"}</small><p>${esc(u.bio)}</p><div class=row>`+(u.mine?`<button class=bt onclick="accf('${id}')">✏️ Chỉnh sửa</button>`:
+(u.t=="page"?`<button class=bt onclick="tg('like','${id}')">${S.like.includes(id)?"👍 Đã thích":"👍 Thích trang"}</button>`:`<button class=bt onclick="tg('friends','${id}')">${S.friends.includes(id)?"✔ Bạn bè":"➕ Kết bạn"}</button><button class=bt onclick="tg('love','${id}')">${S.love.includes(id)?"💘 Đã Setlove":"💗 Setlove"}</button>`)+`<button class=bt onclick="tg('follow','${id}')">${S.follow.includes(id)?"✔ Đang theo dõi":"🔔 Theo dõi"}</button>`)+`</div></div>`+feed(p=>p.by==id)})}
+function fl(){sheet("Chọn trang bạn theo dõi",()=>S.people.filter(u=>!u.mine).map(u=>`<label class=li><input type=checkbox ${S.follow.includes(u.id)?"checked":""} onchange="tg('follow','${u.id}')">${av(u)} ${nm(u)}</label>`).join(""))}
+function srch(){sheet("Tìm kiếm",'<input id=q class=in placeholder="Tìm người, trang, bài viết..." oninput="sq(this.value)"><div id=qr></div>');$("#q").focus()}
+function sq(v){v=v.toLowerCase();$("#qr").innerHTML=v?S.people.filter(u=>u.name.toLowerCase().includes(v)).map(u=>`<button class=li onclick="prof('${u.id}')">${av(u)} ${nm(u)}</button>`).join("")+S.posts.filter(p=>vis(p)&&p.txt.toLowerCase().includes(v)).map(card).join(""):""}
+/* accounts */
+function accf(id){const u=id?P(id):{name:"",av:"🙂",bio:"",v:false};C={av:u.av};
+sheet(id?"Sửa acc":"Tạo acc nhân vật",`<input type=text id=an placeholder="Tên" value="${esc(u.name)}"><input type=text id=aa placeholder="Avatar (emoji) hoặc chọn ảnh bên dưới" value="${u.av.startsWith("data:")?"":esc(u.av)}"><input type=file accept="image/*" onchange="ava(this)"><textarea id=ab rows=3 placeholder="Bio">${esc(u.bio)}</textarea><label><input type=checkbox id=av ${u.v?"checked":""}> Bật tích xanh ✔</label><button class=go onclick="acs('${id||""}')">Lưu</button>`)}
+function ava(i){const r=new FileReader;r.onload=()=>{C.img=r.result;toast("Đã chọn ảnh")};r.readAsDataURL(i.files[0])}
+function acs(id){const n=$("#an").value.trim();if(!n)return toast("Nhập tên");const a=C.img||$("#aa").value||"🙂";
+if(id){Object.assign(P(id),{name:n,av:a,bio:$("#ab").value,v:$("#av").checked})}else{const u={id:uid(),name:n,av:a,bio:$("#ab").value,v:$("#av").checked,mine:true,t:"user"};S.people.push(u);S.me=u.id}save();mac()}
+function mac(){sheet("Chuyển đổi tài khoản",()=>S.people.filter(u=>u.mine).map(u=>`<div class=li>${av(u)}<span style="flex:1">${nm(u)} ${u.id==S.me?"✅":""}</span>${u.id==S.me?"":`<button class=bt onclick="S.me='${u.id}';save();mac()">Dùng</button>`}<button onclick="accf('${u.id}')">✏️</button></div>`).join("")+`<button class=go onclick="accf()">➕ Tạo acc mới</button>`)}
+/* menu */
+function menu(){const I=[["👤","Trang cá nhân","prof(S.me)"],["📝","Bài viết","mp()"],["🎭","Tâm trạng","ms()"],["👫","Bạn bè","mfr()"],["💘","Hẹn hò","mlv()"],["📄","Trang","mpg()"],["👥","Nhóm","mgr()"],["🔖","Lưu","msv()"],["🕰️","Kỷ niệm","mmm()"],["🔒","Cài đặt quyền riêng tư","mpv()"],["🔁","Chuyển đổi tài khoản","mac()"],["🚪","Đăng xuất","toast('Chỉ để trưng thôi 😄')"]];
+sheet("Menu",I.map(i=>`<button class=li onclick="${i[2]}">${i[0]} ${i[1]}</button>`).join(""))}
+const ul=a=>a.map(i=>`<button class=li onclick="prof('${i}')">${av(P(i))} ${nm(P(i))}</button>`).join("")||'<p class=empty>Trống</p>';
+function mp(){sheet("Bài viết của tôi",()=>feed2(p=>p.by==S.me))}
+const feed2=f=>S.posts.filter(f).sort((a,b)=>b.t-a.t).map(card).join("")||'<p class=empty>Chưa có bài viết</p>';
+function ms(){sheet("Tâm trạng của tôi",()=>S.stories.filter(s=>s.by==S.me).map(s=>`<div class=card><div class=ch><div><b>${esc(s.txt)||"(Story)"}</b><small>${ago(s.t)} · ${s.dur}s</small></div><button class=dots onclick="sm('${s.id}')">⋯</button></div><div class=st><span>👁 ${s.vw.length} lượt xem</span></div><div class=tx>${s.vw.map(i=>nm(P(i))).join(", ")}</div></div>`).join("")||'<p class=empty>Chưa có story</p>')}
+function sm(id){sheet("Tuỳ chọn story",`<button class=li onclick="const d=+prompt('Thời lượng (giây):',5);if(d){S.stories.find(s=>s.id=='${id}').dur=d;save()}ms()">⏱ Đổi thời lượng</button><button class=li onclick="S.stories=S.stories.filter(s=>s.id!='${id}');save();ms()">🗑 Xoá story</button>`)}
+function mfr(){sheet("Bạn bè",()=>`<b>Lời mời kết bạn</b>${S.req.map(i=>`<div class=li>${av(P(i))}<span style="flex:1">${nm(P(i))}</span><button class=bt onclick="acc('${i}',1)">Đồng ý</button></div>`).join("")||'<p class=empty>Không có lời mời</p>'}<b>Bạn bè</b>${ul(S.friends)}`)}
+function mlv(){sheet("Hẹn hò — người bạn đã Setlove",()=>ul(S.love))}
+function mpg(){sheet("Trang đã theo dõi",()=>ul(S.follow))}
+function mgr(){sheet("Nhóm",()=>S.groups.map(g=>`<div class=li><span style="flex:1">👥 ${esc(g.name)}</span><button class=bt onclick="tgg('${g.id}')">${g.joined?"Rời":"Tham gia"}</button></div>`).join("")+`<button class=go onclick="const n=prompt('Tên nhóm:');if(n){S.groups.push({id:uid(),name:n,joined:true,mine:true});save();mgr()}">➕ Lập nhóm mới</button>`)}
+function tgg(id){const g=S.groups.find(x=>x.id==id);g.joined=!g.joined;save();render()}
+function msv(){sheet("Đã lưu & đã thả cảm xúc",()=>feed2(p=>S.saved.includes(p.id)||p.rx[S.me]!=null))}
+function mmm(){sheet("Kỷ niệm",()=>feed2(p=>S.mem.includes(p.id))+`<button class=go onclick="mmx()">Xem thêm</button>`)}
+function mmx(){sheet("Chọn bài làm kỷ niệm",()=>S.posts.filter(p=>p.by==S.me).map(p=>`<label class=li><input type=checkbox ${S.mem.includes(p.id)?"checked":""} onchange="tg('mem','${p.id}')"> ${esc(p.txt).slice(0,60)}</label>`).join("")+`<button class=go onclick="mmm()">Xong</button>`)}
+function mpv(){sheet("Quyền riêng tư",'<label class=li><input type=checkbox checked> Ai cũng xem được bài viết</label><label class=li><input type=checkbox> Ẩn danh sách bạn bè</label><p class=empty>(Chỉ để trưng thôi 😄)</p>')}
+</script></body></html>
