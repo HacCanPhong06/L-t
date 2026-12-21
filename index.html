@@ -128,4 +128,5 @@ function msv(){sheet("Đã lưu & đã thả cảm xúc",()=>feed2(p=>S.saved.in
 function mmm(){sheet("Kỷ niệm",()=>feed2(p=>S.mem.includes(p.id))+`<button class=go onclick="mmx()">Xem thêm</button>`)}
 function mmx(){sheet("Chọn bài làm kỷ niệm",()=>S.posts.filter(p=>p.by==S.me).map(p=>`<label class=li><input type=checkbox ${S.mem.includes(p.id)?"checked":""} onchange="tg('mem','${p.id}')"> ${esc(p.txt).slice(0,60)}</label>`).join("")+`<button class=go onclick="mmm()">Xong</button>`)}
 function mpv(){sheet("Quyền riêng tư",'<label class=li><input type=checkbox checked> Ai cũng xem được bài viết</label><label class=li><input type=checkbox> Ẩn danh sách bạn bè</label><p class=empty>(Chỉ để trưng thôi 😄)</p>')}
-</script></body></html>
+</script>
+<script src="enhance.js"></script></body></html>
